@@ -17,6 +17,7 @@ use Session;
 use Auth;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use DB;
 use DateTime;
 use App\Models\Employee;
@@ -783,18 +784,35 @@ class EmployeeController extends Controller
    
     
 
+
 public function store(Request $request)
 {
     // Step 1: Validate employee details
     $validator = Validator::make($request->all(), [
-        'employee_name'  => 'required|string|max:255',
+        'employee_name' => 'required|string|min:3|max:25',
+
         'employee_email' => 'required|email|unique:users,email',
-        'role'           => 'required|array|min:1',
+
+        'employee_phone' => [
+    'required',
+    'digits:10',
+    'regex:/^[6-9][0-9]{9}$/'
+],
+
+        'role' => 'required|array|min:1',
     ], [
         'employee_name.required' => 'Employee Name is required.',
+        'employee_name.min' => 'Employee Name must contain at least 3 characters.',
+        'employee_name.max' => 'Employee Name cannot exceed 25 characters.',
+
         'employee_email.required' => 'Employee Email is required.',
         'employee_email.email' => 'Please enter a valid email address.',
         'employee_email.unique' => 'This email address already exists.',
+
+        'employee_phone.required' => 'Phone number is required.',
+        'employee_phone.digits' => 'Phone number must contain exactly 10 digits.',
+        'employee_phone.regex' => 'Phone number must start with 6 and end with 9.',
+
         'role.required' => 'Please select at least one role.',
         'role.min' => 'Please select at least one role.',
     ]);
@@ -854,25 +872,75 @@ public function store(Request $request)
     ]);
 }
 
-    public function update(Request $request)
-    {
-        $data = User::find($request->id);
-        $data->employee_code = $request->employee_id;
-        $data->name = $request->employee_name;
-        $data->phone = $request->employee_phone;
-        $data->email = $request->employee_email;
-        $data->role_set = is_array($request->role) ? implode(',', $request->role) : $request->role;
-        if (is_array($request->role) && count($request->role)) {
-            $data->role = $request->role[0];
-        }
-        $data->department = $request->department;
-        $data->company_id = $request->company;
-        $data->dh_id = $request->divisonhead;
-        $data->supervisor = $request->supervisor;
-        $data->save();
-        $message = ['status' => 'User-data Updated Successfully'];
-        return response()->json($message);
+
+public function update(Request $request)
+{
+    // Find the existing user
+    $data = User::find($request->id);
+
+    if (!$data) {
+        return response()->json([
+            'success' => false,
+            'message' => 'User not found'
+        ], 404);
     }
+
+    // Backend validation
+    $validator = Validator::make($request->all(), [
+        'employee_name' => 'required|string|min:3|max:255',
+
+        'employee_email' => [
+            'required',
+            'email',
+            Rule::unique('users', 'email')->ignore($data->id),
+        ],
+
+        'employee_phone' => [
+            'required',
+            'digits:10',
+            'regex:/^6[0-9]{8}9$/',
+        ],
+    ], [
+        'employee_name.min' => 'Employee name must contain at least 3 characters.',
+        'employee_phone.digits' => 'Phone number must be exactly 10 digits.',
+        'employee_phone.regex' => 'Phone number must start with 6 and end with 9.',
+        'employee_email.unique' => 'This email address is already registered.',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'errors' => $validator->errors()
+        ], 422);
+    }
+
+    // Update existing user details
+    $data->employee_code = $request->employee_id;
+    $data->name = $request->employee_name;
+    $data->phone = $request->employee_phone;
+    $data->email = $request->employee_email;
+
+    $data->role_set = is_array($request->role)
+        ? implode(',', $request->role)
+        : $request->role;
+
+    if (is_array($request->role) && count($request->role)) {
+        $data->role = $request->role[0];
+    }
+
+    $data->department = $request->department;
+    $data->company_id = $request->company;
+    $data->dh_id = $request->divisonhead;
+    $data->supervisor = $request->supervisor;
+
+    $data->save();
+
+    return response()->json([
+        'success' => true,
+        'status' => 'User-data Updated Successfully'
+    ]);
+}
+
     public function delete(Request $request)
     {
         User::where('id', $request->employee_id)->update(['deleted_at' => date('Y-m-d h:i:s')]);

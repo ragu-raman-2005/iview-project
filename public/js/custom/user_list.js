@@ -3,13 +3,15 @@
    CSRF TOKEN
 ======================================== */
 
-var tempcsrf = $('#csrf_token').val();
-
-console.log("CSRF Token:", tempcsrf);
+function getCsrfToken() {
+    return $('meta[name="csrf-token"]').attr('content')
+        || $('input[name="_token"]').val();
+}
 
 $.ajaxSetup({
-    headers: {
-        'X-CSRF-TOKEN': tempcsrf
+    beforeSend: function (xhr) {
+        xhr.setRequestHeader('X-CSRF-TOKEN', getCsrfToken());
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     }
 });
 
@@ -22,22 +24,22 @@ function initializeRoleDropdown(selector) {
 
     var roleDropdown = $(selector);
 
-    if (!roleDropdown.length) {
-        return;
-    }
-
-    if (typeof $.fn.select2 === "undefined") {
-        console.error("Select2 JavaScript is not loaded!");
+    if (!roleDropdown.length || typeof $.fn.select2 === "undefined") {
         return;
     }
 
     if (!roleDropdown.hasClass("select2-hidden-accessible")) {
 
+        var modal = selector === "#employee_role"
+            ? $("#add_new_user_modal")
+            : $("#edit_user_modal");
+
         roleDropdown.select2({
             placeholder: "Choose Role",
             width: "100%",
             closeOnSelect: false,
-            allowClear: true
+            allowClear: true,
+            dropdownParent: modal
         });
     }
 }
@@ -49,20 +51,180 @@ function initializeRoleDropdown(selector) {
 
 function clearAddUserErrors() {
 
-    $("#employee_name_error").text("");
-    $("#employee_email_error").text("");
+    $("#employee_name_error, #employee_phone_error, #employee_email_error, #employee_role_error").text("");
 
-    $("#employee_name").removeClass("is-invalid");
-    $("#employee_email").removeClass("is-invalid");
+    $("#employee_name, #employee_phone, #employee_email")
+        .removeClass("is-invalid");
+
+    $("#employee_role").next(".select2-container")
+        .find(".select2-selection")
+        .removeClass("is-invalid");
 }
+
 
 function clearEditUserErrors() {
 
-    $("#edit_employee_name_error").text("");
-    $("#edit_employee_email_error").text("");
+    $("#edit_employee_name_error, #edit_employee_phone_error, #edit_employee_email_error, #edit_employee_role_error").text("");
 
-    $("#edit_employee_name").removeClass("is-invalid");
-    $("#edit_employee_email").removeClass("is-invalid");
+    $("#edit_employee_name, #edit_employee_phone, #edit_employee_email")
+        .removeClass("is-invalid");
+
+    $("#edit_employee_role").next(".select2-container")
+        .find(".select2-selection")
+        .removeClass("is-invalid");
+}
+
+
+/* ========================================
+   FRONTEND VALIDATION
+======================================== */
+
+function validateUserForm(type) {
+
+    var isEdit = type === "edit";
+
+    var nameInput = isEdit ? "#edit_employee_name" : "#employee_name";
+    var phoneInput = isEdit ? "#edit_employee_phone" : "#employee_phone";
+    var emailInput = isEdit ? "#edit_employee_email" : "#employee_email";
+    var roleInput = isEdit ? "#edit_employee_role" : "#employee_role";
+
+    var nameError = isEdit ? "#edit_employee_name_error" : "#employee_name_error";
+    var phoneError = isEdit ? "#edit_employee_phone_error" : "#employee_phone_error";
+    var emailError = isEdit ? "#edit_employee_email_error" : "#employee_email_error";
+    var roleError = isEdit ? "#edit_employee_role_error" : "#employee_role_error";
+
+    var name = ($(nameInput).val() || "").trim();
+    var phone = ($(phoneInput).val() || "").trim();
+    var email = ($(emailInput).val() || "").trim();
+    var role = $(roleInput).val();
+
+    var valid = true;
+
+    if (name.length < 3 || name.length > 25) {
+        $(nameError).text("Employee name must contain 3 to 25 characters.");
+        $(nameInput).addClass("is-invalid");
+        valid = false;
+    }
+
+    if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    $(phoneError).text("Mobile number must be 10 digits and start with 6, 7, 8, or 9.");
+    $(phoneInput).addClass("is-invalid");
+    valid = false;
+}
+
+    var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (email === "" || !emailPattern.test(email)) {
+        $(emailError).text("Please enter a valid email address.");
+        $(emailInput).addClass("is-invalid");
+        valid = false;
+    }
+
+    if (!role || role.length === 0) {
+        $(roleError).text("Please select at least one role.");
+
+        $(roleInput).next(".select2-container")
+            .find(".select2-selection")
+            .addClass("is-invalid");
+
+        valid = false;
+    }
+
+    return valid;
+}
+
+
+/* ========================================
+   SHOW BACKEND VALIDATION ERRORS
+======================================== */
+
+function showBackendErrors(errors, type) {
+
+    var isEdit = type === "edit";
+
+    var fields = {
+        employee_name: {
+            input: isEdit ? "#edit_employee_name" : "#employee_name",
+            error: isEdit ? "#edit_employee_name_error" : "#employee_name_error"
+        },
+
+        employee_email: {
+            input: isEdit ? "#edit_employee_email" : "#employee_email",
+            error: isEdit ? "#edit_employee_email_error" : "#employee_email_error"
+        },
+
+        employee_phone: {
+            input: isEdit ? "#edit_employee_phone" : "#employee_phone",
+            error: isEdit ? "#edit_employee_phone_error" : "#employee_phone_error"
+        },
+
+        phone: {
+            input: isEdit ? "#edit_employee_phone" : "#employee_phone",
+            error: isEdit ? "#edit_employee_phone_error" : "#employee_phone_error"
+        },
+
+        role: {
+            input: isEdit ? "#edit_employee_role" : "#employee_role",
+            error: isEdit ? "#edit_employee_role_error" : "#employee_role_error"
+        }
+    };
+
+    $.each(errors, function (key, messages) {
+
+        var fieldKey = key.indexOf("role.") === 0 ? "role" : key;
+
+        if (fields[fieldKey]) {
+
+            var message = Array.isArray(messages) ? messages[0] : messages;
+
+            $(fields[fieldKey].error).text(message);
+
+            if (fieldKey === "role") {
+                $(fields[fieldKey].input).next(".select2-container")
+                    .find(".select2-selection")
+                    .addClass("is-invalid");
+            } else {
+                $(fields[fieldKey].input).addClass("is-invalid");
+            }
+
+        } else {
+            console.log("Validation error:", key, messages);
+        }
+    });
+}
+
+
+/* ========================================
+   SUBMIT BUTTON LOADING
+======================================== */
+
+function setButtonLoading(buttonSelector, cancelSelector, loading, loadingText) {
+
+    var button = $(buttonSelector);
+    var cancel = $(cancelSelector);
+
+    if (loading) {
+
+        button.data("original-html", button.html());
+        button.prop("disabled", true);
+
+        button.html(
+            '<span class="spinner-border spinner-border-sm mr-2"></span>' +
+            loadingText
+        );
+
+        cancel.hide();
+
+    } else {
+
+        button.prop("disabled", false);
+
+        if (button.data("original-html")) {
+            button.html(button.data("original-html"));
+        }
+
+        cancel.show();
+    }
 }
 
 
@@ -72,11 +234,9 @@ function clearEditUserErrors() {
 
 $(document).ready(function () {
 
-    /* ========================================
-       EMPLOYEE DATATABLE
-    ======================================== */
+    /* DATATABLE */
 
-    if (!$.fn.DataTable.isDataTable('#employeetable')) {
+    if ($.fn.DataTable && !$.fn.DataTable.isDataTable("#employeetable")) {
 
         window.table = $("#employeetable").DataTable({
 
@@ -85,10 +245,8 @@ $(document).ready(function () {
             info: true,
             processing: true,
             serverSide: true,
-
             responsive: false,
             autoWidth: false,
-
             scrollY: "400px",
             scrollCollapse: true,
 
@@ -98,12 +256,10 @@ $(document).ready(function () {
             },
 
             columns: [
-
                 {
                     data: "DT_RowIndex",
                     name: "DT_RowIndex"
                 },
-
                 {
                     data: "name",
                     name: "name",
@@ -111,7 +267,6 @@ $(document).ready(function () {
                         return data == null || String(data).trim() === "" ? "NA" : data;
                     }
                 },
-
                 {
                     data: "company_id",
                     name: "company_id",
@@ -119,7 +274,6 @@ $(document).ready(function () {
                         return data == null || String(data).trim() === "" ? "NA" : data;
                     }
                 },
-
                 {
                     data: "phone",
                     name: "phone",
@@ -127,7 +281,6 @@ $(document).ready(function () {
                         return data == null || String(data).trim() === "" ? "NA" : data;
                     }
                 },
-
                 {
                     data: "email",
                     name: "email",
@@ -135,7 +288,6 @@ $(document).ready(function () {
                         return data == null || String(data).trim() === "" ? "NA" : data;
                     }
                 },
-
                 {
                     data: "roles",
                     name: "roles",
@@ -143,43 +295,67 @@ $(document).ready(function () {
                         return data == null || String(data).trim() === "" ? "NA" : data;
                     }
                 },
-
                 {
                     data: "action",
                     name: "action",
                     orderable: false,
                     searchable: false
                 }
-
             ]
-
         });
 
-    } else {
+    } else if ($.fn.DataTable && $.fn.DataTable.isDataTable("#employeetable")) {
 
-        window.table = $('#employeetable').DataTable();
-
+        window.table = $("#employeetable").DataTable();
     }
 
 
-    /* ========================================
-       CLEAR ERRORS WHILE TYPING
-    ======================================== */
+    /* INITIALIZE SELECT2 WHEN MODAL OPENS */
 
-    $(document).on("input", "#employee_name, #employee_email", function () {
-
-        $(this).removeClass("is-invalid");
-
-        $("#" + this.id + "_error").text("");
-
+    $("#add_new_user_modal").on("shown.bs.modal", function () {
+        initializeRoleDropdown("#employee_role");
     });
 
-    $(document).on("input", "#edit_employee_name, #edit_employee_email", function () {
+    $("#edit_user_modal").on("shown.bs.modal", function () {
+        initializeRoleDropdown("#edit_employee_role");
+    });
 
-        $(this).removeClass("is-invalid");
 
-        $("#" + this.id + "_error").text("");
+    /* CLEAR ERRORS WHILE TYPING */
 
+    $(document).on(
+        "input",
+        "#employee_name, #employee_phone, #employee_email",
+        function () {
+            $(this).removeClass("is-invalid");
+            $("#" + this.id + "_error").text("");
+        }
+    );
+
+    $(document).on(
+        "input",
+        "#edit_employee_name, #edit_employee_phone, #edit_employee_email",
+        function () {
+            $(this).removeClass("is-invalid");
+            $("#" + this.id + "_error").text("");
+        }
+    );
+
+
+    /* CLEAR ROLE ERROR */
+
+    $(document).on("change", "#employee_role", function () {
+        $("#employee_role_error").text("");
+        $(this).next(".select2-container")
+            .find(".select2-selection")
+            .removeClass("is-invalid");
+    });
+
+    $(document).on("change", "#edit_employee_role", function () {
+        $("#edit_employee_role_error").text("");
+        $(this).next(".select2-container")
+            .find(".select2-selection")
+            .removeClass("is-invalid");
     });
 
 });
@@ -193,29 +369,25 @@ $(document).on("click", "#add_new_user", function (e) {
 
     e.preventDefault();
 
-    $("#add_new_user_div").show();
+    $("#employeeForm")[0].reset();
 
-    $("#add_new_user_edit_div").hide();
+    $("#employee_role").val(null).trigger("change");
 
     clearAddUserErrors();
 
-    initializeRoleDropdown("#employee_role");
-
+    $("#add_new_user_modal").modal("show");
 });
 
 
 /* ========================================
-   CLOSE USER FORM
+   CLOSE USER POPUP
 ======================================== */
 
 $(document).on("click", ".close_new_user", function (e) {
 
     e.preventDefault();
 
-    $("#add_new_user_div").hide();
-
-    $("#add_new_user_edit_div").hide();
-
+    $(this).closest(".modal").modal("hide");
 });
 
 
@@ -227,153 +399,97 @@ $(document).on("submit", "#employeeForm", function (e) {
 
     e.preventDefault();
 
-    console.log("Add User AJAX triggered!");
-
     clearAddUserErrors();
 
-    var tempcsrf = $('#csrf_token').val();
+    if (!validateUserForm("add")) {
+        return false;
+    }
 
-    var is_supervisor = $("#is_supervisor").prop("checked") ? 1 : 0;
+    setButtonLoading("#add_submit_btn", "#add_cancel_btn", true, "Submitting...");
 
-    var is_divisionhead = $("#is_divisionhead").prop("checked") ? 1 : 0;
-
-    // Multiple selected roles
-    var selectedroles = $('#employee_role').val() || [];
+    var selectedRoles = $("#employee_role").val() || [];
 
     $.ajax({
 
         url: "user-create",
-
         type: "POST",
 
         data: {
-
-            _token: tempcsrf,
+            _token: getCsrfToken(),
 
             employee_id: $("#employee_id").val(),
+            employee_name: $("#employee_name").val().trim(),
+            employee_phone: $("#employee_phone").val().trim(),
+            employee_email: $("#employee_email").val().trim(),
 
-            employee_name: $("#employee_name").val(),
-
-            employee_phone: $("#employee_phone").val(),
-
-            employee_email: $("#employee_email").val(),
-
-            role: selectedroles,
+            role: selectedRoles,
 
             department: $("#employee_department").val(),
-
             company: $("#employee_company").val(),
-
             supervisor: $("#employee_supervisor").val(),
-
             divisionhead: $("#employee_divisonhead").val(),
 
-            is_supervisor: is_supervisor,
-
-            is_divisionhead: is_divisionhead
-
+            is_supervisor: $("#is_supervisor").prop("checked") ? 1 : 0,
+            is_divisionhead: $("#is_divisionhead").prop("checked") ? 1 : 0
         },
 
         success: function (data) {
 
-            console.log("Add User Response:", data);
-
             if (data.success) {
 
+                $("#add_new_user_modal").modal("hide");
+
+                $("#employeeForm")[0].reset();
+                $("#employee_role").val(null).trigger("change");
+
+                clearAddUserErrors();
+
                 Swal.fire({
-                    title: 'Success!',
-                    text: data.success,
-                    icon: 'success',
-                    confirmButtonText: 'OK'
-                }).then(function () {
-
-                    $("#employeeForm")[0].reset();
-
-                    $("#employee_role").val(null).trigger("change");
-
-                    clearAddUserErrors();
-
-                    $("#add_new_user_div").hide();
-
-                    window.table.ajax.reload(null, false);
-
+                    title: "Success!",
+                    text: data.message || "Employee saved successfully.",
+                    icon: "success"
                 });
+
+                if (window.table) {
+                    window.table.ajax.reload(null, false);
+                }
 
             } else {
 
                 Swal.fire({
-                    title: 'Error!',
-                    text: data.message || 'Unable to add user.',
-                    icon: 'error'
+                    title: "Error!",
+                    text: data.message || "Unable to add user.",
+                    icon: "error"
                 });
-
             }
-
         },
 
         error: function (xhr) {
 
-            console.log("Add User Status:", xhr.status);
+            if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
 
-            console.log("Add User Response:", xhr.responseText);
-
-            if (xhr.status === 422) {
-
-                var errors = xhr.responseJSON.errors;
-
-                // Employee Name error
-                if (errors.employee_name) {
-
-                    $("#employee_name_error").text(errors.employee_name[0]);
-
-                    $("#employee_name").addClass("is-invalid");
-
-                }
-
-                // Employee Email error
-                if (errors.employee_email) {
-
-                    $("#employee_email_error").text(errors.employee_email[0]);
-
-                    $("#employee_email").addClass("is-invalid");
-
-                }
-
-                // Other validation errors
-                $.each(errors, function (key, value) {
-
-                    if (key !== "employee_name" && key !== "employee_email") {
-
-                        console.log(key + ": " + value[0]);
-
-                    }
-
-                });
-
-            } else if (xhr.status === 409) {
-
-                Swal.fire({
-                    title: 'Failed!',
-                    text: xhr.responseJSON.message,
-                    icon: 'warning'
-                });
+                showBackendErrors(xhr.responseJSON.errors, "add");
 
             } else {
 
+                var message = xhr.responseJSON && xhr.responseJSON.message
+                    ? xhr.responseJSON.message
+                    : "Something went wrong. Please try again.";
+
                 Swal.fire({
-                    title: 'Error!',
-                    text: 'Something went wrong. Please try again.',
-                    icon: 'error'
+                    title: "Error!",
+                    text: message,
+                    icon: "error"
                 });
-
             }
+        },
 
+        complete: function () {
+            setButtonLoading("#add_submit_btn", "#add_cancel_btn", false);
         }
-
     });
 
     return false;
-
 });
 
 
@@ -385,83 +501,81 @@ $(document).on("click", "#edit_user_data", function (e) {
 
     e.preventDefault();
 
-    var employee_id = $(this).attr("data-id");
-
-    $("#add_new_user_div").hide();
-
-    $("#add_new_user_edit_div").show();
+    var employeeId = $(this).attr("data-id");
 
     clearEditUserErrors();
 
-    initializeRoleDropdown("#edit_employee_role");
+    $("#edit_employeeForm")[0].reset();
+    $("#edit_employee_role").val(null).trigger("change");
 
     $.ajax({
 
         method: "GET",
-
         url: "user-show",
 
         data: {
-            employee_id: employee_id
+            employee_id: employeeId
         },
 
         success: function (data) {
 
-            console.log("User Details:", data);
+            if (!data || (Array.isArray(data) && !data.length)) {
+                Swal.fire("Error!", "User details not found.", "error");
+                return;
+            }
 
-            $.each(data, function (key, value) {
+            // Supports either an array response or a single object response.
+            var user = Array.isArray(data) ? data[0] : data;
 
-                $("#edit_id").val(value["id"]);
+            if (!user || !user.id) {
+                Swal.fire("Error!", "User details not found.", "error");
+                return;
+            }
 
-                $("#edit_employee_id").val(value["employee_code"]);
+            $("#edit_id").val(user.id);
+            $("#edit_employee_id").val(user.employee_code);
+            $("#edit_employee_name").val(user.name);
+            $("#edit_employee_phone").val(user.phone);
+            $("#edit_employee_email").val(user.email);
 
-                $("#edit_employee_name").val(value["name"]);
+            var selectedRoles = [];
 
-                $("#edit_employee_phone").val(value["phone"]);
+            if (Array.isArray(user.role_set)) {
+                selectedRoles = user.role_set.map(String);
+            } else if (user.role_set) {
+                selectedRoles = user.role_set.toString().split(",").map(function (role) {
+                    return role.trim();
+                });
+            } else if (user.role) {
+                selectedRoles = Array.isArray(user.role)
+                    ? user.role.map(String)
+                    : [String(user.role)];
+            }
 
-                $("#edit_employee_email").val(value["email"]);
+            $("#edit_employee_role").val(selectedRoles).trigger("change");
 
-                // Previously selected multiple roles
-                let selectedRoles = value["role_set"]
-                    ? value["role_set"].toString().split(',').map(function(role) {
-                        return role.trim();
-                    })
-                    : (value["role"] ? [String(value["role"])] : []);
+            $("#edit_employee_department").val(user.department);
+            $("#edit_employee_company").val(user.company_id);
+            $("#edit_employee_divisonhead").val(user.dh_id);
+            $("#edit_employee_supervisor").val(user.supervisor);
 
-                $("#edit_employee_role")
-                    .val(selectedRoles)
-                    .trigger("change");
+            clearEditUserErrors();
 
-                $("#edit_employee_department").val(value["department"]);
-
-                $("#edit_employee_company").val(value["company_id"]);
-
-                $("#edit_employee_divisonhead").val(value["dh_id"]);
-
-                $("#edit_employee_supervisor").val(value["supervisor"]);
-
-            });
-
-            $(window).scrollTop(0);
-
+            // Open the popup only after the user details load successfully.
+            $("#edit_user_modal").modal("show");
         },
 
         error: function (xhr) {
 
-            console.log("Get User Status:", xhr.status);
-
-            console.log("Get User Response:", xhr.responseText);
+            console.log("Get User Error:", xhr.responseText);
 
             Swal.fire({
-                title: 'Error!',
-                text: 'Unable to load user details.',
-                icon: 'error'
+                title: "Error!",
+                text: "Unable to load user details.",
+                icon: "error"
             });
-
         }
-
     });
-
 });
 
 
@@ -473,129 +587,77 @@ $(document).on("submit", "#edit_employeeForm", function (e) {
 
     e.preventDefault();
 
-    console.log("Edit User AJAX triggered!");
-
     clearEditUserErrors();
 
-    var tempcsrf = $('#csrf_token').val();
+    if (!validateUserForm("edit")) {
+        return false;
+    }
+
+    setButtonLoading("#edit_submit_btn", "#edit_cancel_btn", true, "Updating...");
 
     $.ajax({
 
         url: "user-update",
-
         type: "POST",
 
         data: {
-
-            _token: tempcsrf,
+            _token: getCsrfToken(),
 
             id: $("#edit_id").val(),
-
             employee_id: $("#edit_employee_id").val(),
+            employee_name: $("#edit_employee_name").val().trim(),
+            employee_phone: $("#edit_employee_phone").val().trim(),
+            employee_email: $("#edit_employee_email").val().trim(),
 
-            employee_name: $("#edit_employee_name").val(),
-
-            employee_phone: $("#edit_employee_phone").val(),
-
-            employee_email: $("#edit_employee_email").val(),
-
-            // Multiple selected roles
             role: $("#edit_employee_role").val() || [],
 
             department: $("#edit_employee_department").val(),
-
             company: $("#edit_employee_company").val(),
-
             divisonhead: $("#edit_employee_divisonhead").val(),
-
             supervisor: $("#edit_employee_supervisor").val()
-
         },
 
         success: function (response) {
 
-            console.log("Update Success:", response);
+            $("#edit_user_modal").modal("hide");
 
             Swal.fire({
-
-                title: 'Success!',
-
-                text: response.success || 'User updated successfully!',
-
-                icon: 'success',
-
-                confirmButtonText: 'OK'
-
-            }).then(function () {
-
-                $("#add_new_user_edit_div").hide();
-
-                window.table.ajax.reload(null, false);
-
+                title: "Success!",
+                text: response.message || response.status || "User updated successfully!",
+                icon: "success"
             });
 
+            if (window.table) {
+                window.table.ajax.reload(null, false);
+            }
         },
 
         error: function (xhr) {
 
-            console.log("Update Status:", xhr.status);
-
-            console.log("Update Response:", xhr.responseText);
-
-            console.log("Update Error Details:", xhr.responseJSON);
-
             if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
 
-                var errors = xhr.responseJSON.errors;
-
-                if (errors.employee_name) {
-
-                    $("#edit_employee_name_error").text(errors.employee_name[0]);
-
-                    $("#edit_employee_name").addClass("is-invalid");
-
-                }
-
-                if (errors.employee_email) {
-
-                    $("#edit_employee_email_error").text(errors.employee_email[0]);
-
-                    $("#edit_employee_email").addClass("is-invalid");
-
-                }
-
-                $.each(errors, function (key, value) {
-
-                    if (key !== "employee_name" && key !== "employee_email") {
-
-                        console.log(key + ": " + value[0]);
-
-                    }
-
-                });
+                showBackendErrors(xhr.responseJSON.errors, "edit");
 
             } else {
 
+                var message = xhr.responseJSON && xhr.responseJSON.message
+                    ? xhr.responseJSON.message
+                    : "An error occurred while updating user.";
+
                 Swal.fire({
-
-                    title: 'Error!',
-
-                    text: xhr.responseJSON?.message || 'An error occurred while updating user.',
-
-                    icon: 'error',
-
-                    confirmButtonText: 'OK'
-
+                    title: "Error!",
+                    text: message,
+                    icon: "error"
                 });
-
             }
+        },
 
+        complete: function () {
+            setButtonLoading("#edit_submit_btn", "#edit_cancel_btn", false);
         }
-
     });
 
     return false;
-
 });
 
 
@@ -607,24 +669,16 @@ $(document).on("click", "#delete_user_data", function (e) {
 
     e.preventDefault();
 
-    var tempcsrf = $('#csrf_token').val();
-
-    var employee_id = $(this).attr("data-id");
+    var employeeId = $(this).attr("data-id");
 
     Swal.fire({
 
         title: "Are you sure?",
-
         text: "You won't be able to revert this!",
-
         icon: "warning",
-
         showCancelButton: true,
-
         confirmButtonColor: "#3085d6",
-
         cancelButtonColor: "#d33",
-
         confirmButtonText: "Yes, delete it!"
 
     }).then(function (result) {
@@ -634,45 +688,41 @@ $(document).on("click", "#delete_user_data", function (e) {
             $.ajax({
 
                 method: "DELETE",
-
                 url: "user-delete",
 
                 data: {
-
-                    _token: tempcsrf,
-
-                    employee_id: employee_id
-
+                    _token: getCsrfToken(),
+                    employee_id: employeeId
                 },
 
                 success: function (data) {
 
-                    Swal.fire("Deleted!", data.status, "success");
+                    Swal.fire(
+                        "Deleted!",
+                        data.status || "User deleted successfully.",
+                        "success"
+                    );
 
-                    window.table.ajax.reload(null, false);
-
+                    if (window.table) {
+                        window.table.ajax.reload(null, false);
+                    }
                 },
 
                 error: function (xhr) {
 
-                    console.log("Delete Status:", xhr.status);
-
-                    console.log("Delete Response:", xhr.responseText);
+                    var message = xhr.responseJSON && xhr.responseJSON.message
+                        ? xhr.responseJSON.message
+                        : "Unable to delete user.";
 
                     Swal.fire({
                         title: "Error!",
-                        text: "Unable to delete user.",
+                        text: message,
                         icon: "error"
                     });
-
                 }
-
             });
-
         }
-
     });
-
 });
 
 
@@ -684,20 +734,13 @@ function deleteUser(id) {
 
     Swal.fire({
 
-        title: 'Are you sure?',
-
+        title: "Are you sure?",
         text: "Do you really want to delete this user?",
-
-        icon: 'warning',
-
+        icon: "warning",
         showCancelButton: true,
-
-        confirmButtonColor: '#d33',
-
-        cancelButtonColor: '#3085d6',
-
-        confirmButtonText: 'Yes, delete it!',
-
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#3085d6",
+        confirmButtonText: "Yes, delete it!",
         reverseButtons: true
 
     }).then(function (result) {
@@ -707,63 +750,39 @@ function deleteUser(id) {
             $.ajax({
 
                 url: "user-delete",
-
                 type: "DELETE",
 
                 data: {
-
                     employee_id: id,
-
-                    _token: $('#csrf_token').val()
-
+                    _token: getCsrfToken()
                 },
 
                 success: function (response) {
 
                     Swal.fire({
-
-                        icon: 'success',
-
-                        title: 'Deleted!',
-
-                        text: response.status,
-
+                        icon: "success",
+                        title: "Deleted!",
+                        text: response.status || "User deleted successfully.",
                         timer: 2000,
-
                         showConfirmButton: false
-
                     });
 
-                    window.table.ajax.reload(null, false);
-
+                    if (window.table) {
+                        window.table.ajax.reload(null, false);
+                    }
                 },
 
-                error: function (xhr) {
-
-                    console.log("Delete Status:", xhr.status);
-
-                    console.log("Delete Response:", xhr.responseText);
+                error: function () {
 
                     Swal.fire({
-
-                        icon: 'error',
-
-                        title: 'Error!',
-
-                        text: 'Something went wrong while deleting.',
-
+                        icon: "error",
+                        title: "Error!",
+                        text: "Something went wrong while deleting.",
                         timer: 2000,
-
                         showConfirmButton: false
-
                     });
-
                 }
-
             });
-
         }
-
     });
-
 }

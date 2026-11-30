@@ -1030,4 +1030,14 @@
 .text-danger {
     font-size: 12px;
 }
+.is-invalid {
+    border-color: #dc3545 !important;
+}
 
+.text-danger {
+    font-size: 12px;
+}
+
+.select2-container {
+    width: 100% !important;
+}
