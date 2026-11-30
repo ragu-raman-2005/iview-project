@@ -1,0 +1,8 @@
+@import "../libs/jquery-vectormap/jquery-vectormap.min.css";
+@import "buttons.dataTables.min.css";
+@import "sweetalert2.min.css";
+@import "../datatables/jquery.dataTables.min.css";
+@import "spinnercss/modal-loading.css";
+@import "spinnercss/modal-loading-animate.css";
+@import "daterangepicker.css";
+@import "dataTables.dateTime.min.css";

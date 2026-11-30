@@ -1,0 +1,9 @@
+@import "../../libs/mkscripts/css/mk_charts.css";
+@import "../../libs/jquery-vectormap/jquery-vectormap.min.css";
+@import "../..//libs/gauge/simplegauge.css";
+@import "../sweetalert2.min.css";
+
+#demoGauge1 {
+    width: 16em;
+    height: 16em;
+}

@@ -1,0 +1,329 @@
+ 
+    <br>
+    <a href="javascript:;" class="btn1" onclick="normal();" hidden>Default</a>
+    <input type="hidden" name="_token" id="csrf_token" value="{!! csrf_token() !!}">
+    <input type="hidden" name="auth_id" id="auth_id" value={{ Auth::id() }}>
+    <div class="row">
+        <!-- Invoice-Modal -->
+        <div class="modal fade" id="AssigninvoiceModal_businesshead" tabindex="-1" role="dialog"
+            aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+                <div class="modal-content">
+                    <div class="modal-header text-center">
+                        <h5 class="modal-title">Assign Ticket - <span class="badge badge-soft-info font-size-12"
+                                id="ticket_number_bh" data-toggle="tooltip" data-placement="right" title=""></span>
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="d-flex flex-row">
+                            <div class="p-2">
+                                <input type="hidden" name="auth_id" id="auth_id" value={{ Auth::id() }}>
+                                <input type="hidden" name="_token" id="csrf_token" value="{!! csrf_token() !!}">
+                                <input type="hidden" name="ticket_id_bm" id="ticket_id_bm" value="">
+                                <table class="table-sm table-bordered table-striped w-100">
+                                    <tr id="podatediv_bh" style="display:none">
+                                        <td class="card-title">📌 PO Date</td>
+                                        <td class="card-title text-center"><input type="date" class="form-control"
+                                                id="po_date_bh" name="po_date" placeholder="po date" value=""
+                                                required="" readonly></td>
+                                    </tr>
+                                    <tr id="ponodiv_bh" style="display:none">
+                                        <td class="card-title">📌 PO Number</td>
+                                        <td class="card-title text-center"><input type="text" class="form-control"
+                                                id="po_number_bh" name="po_number" placeholder="po number" value=""
+                                                required="" readonly>
+                                        </td>
+                                    </tr>
+
+                                    <tr id="vendorcodediv_bh" style="display:none">
+                                        <td class="card-title">📌 Vendor Code</td>
+                                        <td class="card-title text-center"><input type="text" class="form-control"
+                                                id="vendor_code_bh" name="vendor_code" placeholder="vendor_code" value=""
+                                                required="" readonly></td>
+                                    </tr>
+                                    <tr id="vendornamediv_bh" style="display:none">
+                                        <td class="card-title">📌 Vendor Name</td>
+                                        <td class="card-title text-center"><input type="text" class="form-control"
+                                                id="vendor_name_bh" name="vendor_name" placeholder="vendor_name" value=""
+                                                required="" readonly></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📌 Scanner</td>
+                                        <td class="card-title text-center" id="scanner_id_bh" name="scanner_id">Arun</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📌 Business Maker</td>
+                                        <td class="card-title text-center" id="business_Maker_id_bh"
+                                            name="business_Maker_id">Ajay
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📌 Business Checker</td>
+                                        <td class="card-title text-center" id="business_checker_id_bh"
+                                            name="business_checker_id">
+                                            Ajay</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📌 Category</td>
+                                        <td class="card-title text-center" id="category_id_bh" name="category_id">Ajay</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📌 Ticket Number</td>
+                                        <td class="card-title text-center" id="ticket_id_bh" name="ticket_id_bh">#SK1235
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📌 Vendor Name</td>
+                                        <td class="card-title text-center" id="vendor_name_bh2" name="vendor_name_bh2">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📌 Invoice Number</td>
+                                        <td class="card-title text-center" id="invoice_number_bh"
+                                            name="invoice_number_ba">
+                                            9001235</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📌 Invoice Amount</td>
+                                        <td class="card-title text-center" id="invoice_amount_bh"
+                                            name="invoice_amount_ba">
+                                            6000000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="card-title">📆 Invoice Date</td>
+                                        <td class="card-title text-center" id="invoice_date_bh" name="invoice_date_ba">
+                                        </td>
+                                    </tr>
+                                    <tr id="bh_reject_remark" style="display: none">
+                                        <td class="card-title">👨‍✈️ BH-Reject Remark</td>
+                                        <td class="card-title text-center" id="bh_reject_remark_data"
+                                            name="bh_reject_remark_data">
+                                        </td>
+                                    </tr>
+                                    <tr id="ba_to_bh_data" style="display:none">
+                                        <td class="card-title">👨‍✈️ BA-Approver-Remark</td>
+                                        <td class="card-title text-center" id="ba_to_bh">Bm-Reason</td>
+                                    </tr>
+
+                                    <tr id="bh_box" style="display:none">
+                                        <?php $bh_datas = App\Models\User::whereIn('role', [5])
+                                            ->get()
+                                            ->toArray(); ?>
+                                    </tr>
+
+                                </table>
+                            </div>
+                            <div class="p-2">
+                                <h4 class="card-title mb-4 text-center">Preview-<span
+                                        class="badge badge-soft-info font-size-12" id="iframe_ticketid">Initial
+                                        Document<span></h4>
+                                <iframe src="{{ asset('images/docimg.gif') }}" width='650px'
+                                    style="height:100%"frameborder='0'> </iframe>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <form class="text-center needs-validation" novalidate="" id="ba_form">
+                            <button class="btn btn-success" type="submit" id="bh_approve">Approve</button>
+                            <button class="btn btn-danger" type="submit" id="bh_reject">Revert</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checklists-Modal -->
+        <div class="modal fade" id="ChecklistModal_businessapprover" tabindex="-1" role="dialog"
+            aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Ticket Check List -<span
+                                class="badge badge-soft-info font-size-12" id="checklist_ticket_number"></span></h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form class="needs-validation" novalidate="" id="ba_checklist_form">
+                            <input type="hidden" name="_token" id="csrf_token" value="{!! csrf_token() !!}">
+                            <input type="hidden" name="checkbox_ticket_id" id="checkbox_ticket_id" value="">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <?php $master_datas = App\Models\Master::where('master_for', 4)
+                                                    ->get()
+                                                    ->toArray(); ?>
+                                                <div>
+                                                    @foreach ($master_datas as $key => $master_data)
+                                                        <div class="form-check form-check-inline">
+                                                            <h6>{{ $key + 1 }}.</h6>
+                                                        </div>
+                                                        <div class="form-check form-check-inline">
+                                                            <input id="ba_checbox_name" name="ba_checbox_name[]" hidden
+                                                                value="{{ $master_data['id'] }}">{{ $master_data['master_value'] }}</input>
+                                                        </div>
+
+                                                        <div class="form-check form-check-inline">
+                                                            <h6 id="business_checbox_name">
+                                                                {{ $master_data['master_value'] }}</h6>
+                                                        </div>
+
+                                                        <div class="form-check form-check-inline">
+                                                            <input class="form-check-input" type="radio"
+                                                                name="{{ $master_data['master_value'] }}"
+                                                                id="business_checkbox1"
+                                                                value="{{ $master_data['checkbox_value1'] }}">
+                                                            <label class="form-check-label">
+                                                                {{ $master_data['checkbox_value1'] }}
+                                                            </label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline">
+                                                            <input class="form-check-input" type="radio"
+                                                                name="{{ $master_data['master_value'] }}"
+                                                                id="business_checkbox2"
+                                                                value=" {{ $master_data['checkbox_value2'] }}">
+                                                            <label class="form-check-label">
+                                                                {{ $master_data['checkbox_value2'] }}
+                                                            </label>
+                                                        </div>
+
+                                                        <br>
+                                                    @endforeach
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-success" type="submit">Submit</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedbacks-Modal -->
+        <div class="modal fade" id="feedback_comments" tabindex="-1" role="dialog"
+            aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Feedbacks</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+
+                        <table class="table table-bordered dt-responsive nowrap"
+                            style="border-collapse: collapse; border-spacing: 0; width: 100%;" id="">
+                            <thead class="bg-primary text-white ">
+                                <tr>
+                                    <th class="text-center" scope="col">Feedback</th>
+                                    <th class="text-center" scope="col">created_by</th>
+                                    <th class="text-center" scope="col">created_at</th>
+                                </tr>
+                            </thead>
+                            <tbody class="other_tbody" id="feedbacktbody">
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- view-Activity -->
+        <div id="myActivityModal" class="modal fade" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">View Activity-<span class="badge badge-soft-info font-size-12"
+                                id="myactivityticket_numbers"></h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+
+                        <div class="col-12">
+                            <div class="container">
+                                <div id="timeline-1" class="">
+                                    <div class="row">
+                                        <div class="col-xs-12 col-sm-10 col-sm-offset-1">
+                                            <div class="timeline-container">
+                                                <div class="timeline-label">
+                                                    <span class="label label-primary arrowed-in-right label-lg">
+                                                        <b>Ticket Flow</b>
+                                                    </span>
+                                                </div>
+
+                                                <div class="timeline-items">
+
+
+                                                    <div id="tracktimeline"></div>
+
+
+
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Other Document-Modal -->
+        <div class="modal fade" id="view_other_documents" tabindex="-1" role="dialog"
+            aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Other Documents</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="card">
+                            <div class="card-body" style="background-color: #f3f3f3;">
+                                <h4 class="card-title mb-4"></h4>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered dt-responsive nowrap"
+                                        style="border-collapse: collapse; border-spacing: 0; width: 100%;" id="">
+                                        <thead class="bg-primary text-white ">
+                                            <tr>
+                                                <th class="text-center" scope="col">ID</th>
+                                                <th class="text-center" scope="col">Document For</th>
+                                                <th class="text-center" scope="col">Document Name</th>
+                                                <th class="text-center" scope="col">View</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="other_tbody">
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+ 

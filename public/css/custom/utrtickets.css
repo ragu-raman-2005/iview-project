@@ -1,0 +1,73 @@
+@import "../../libs/jquery-vectormap/jquery-vectormap.min.css";
+        .uploadlabel {
+            background-color: indigo;
+            color: white;
+            padding: 0.5rem;
+            font-family: sans-serif;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        #file-chosen {
+            margin-left: 0.3rem;
+            font-family: sans-serif;
+        }
+
+        .button.disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .slide-in,
+        .slide-in-checkbox {
+            z-index: -10;
+            /* to position it in front of the other content */
+            position: absolute;
+            overflow: hidden;
+            height: 100%
+                /* to prevent scrollbar appearing */
+        }
+
+
+        .ssslide-in,
+        .ssslide-in-checkbox {
+            z-index: 10;
+        }
+
+        .slide-in.from-left,
+        .slide-in-checkbox.from-left-checkbox {
+            left: 0;
+            height: 100%;
+            width: 30%
+        }
+
+        .slide-in-content,
+        .slide-in-content-checkbox {
+            padding: 1px 10px;
+            background: #eee;
+            transition: transform .5s ease;
+            height: 100%
+                /* our nice transition */
+        }
+
+        .slide-in.from-left .slide-in-content,
+        .slide-in-checkbox.from-left-checkbox .slide-in-content-checkbox {
+            transform: translateX(-100%);
+            -webkit-transform: translateX(-100%);
+            height: 100%
+        }
+
+        .slide-in.from-right .slide-in-content,
+        .slide-in-checkbox.from-right-checkbox .slide-in-content-checkbox {
+            transform: translateX(100%);
+            -webkit-transform: translateX(100%);
+            height: 100%
+        }
+
+        .slide-in.show .slide-in-content,
+        .slide-in-checkbox.show .slide-in-content-checkbox {
+            transform: translateX(0);
+            -webkit-transform: translateX(0);
+            height: 100%
+        }

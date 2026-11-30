@@ -1,0 +1,89 @@
+    @import "../libs/jquery-vectormap/jquery-vectormap.min.css";
+    @import "spinnercss/modal-loading.css";
+    @import "spinnercss/modal-loading-animate.css";
+    /* @import "sweetalert2.min.css"; */
+        .image-upload>input {
+            display: none;
+        }
+
+        .image-upload img {
+            width: 80px;
+            cursor: pointer;
+        }
+
+        .form-control[readonly] {
+            background-color: rgb(233, 227, 227) !important;
+        }
+
+        .slide-in,
+        .slide-in-checkbox {
+            z-index: -10;
+            /* to position it in front of the other content */
+            position: absolute;
+            overflow: hidden;
+            height: 100%
+                /* to prevent scrollbar appearing */
+        }
+
+
+        .ssslide-in,
+        .ssslide-in-checkbox {
+            z-index: 10;
+        }
+
+        .slide-in.from-left,
+        .slide-in-checkbox.from-left-checkbox {
+            left: 0;
+            height: 100%;
+            width: 30%
+        }
+
+        .slide-in-content,
+        .slide-in-content-checkbox {
+            padding: 1px 10px;
+            background: #eee;
+            transition: transform .5s ease;
+            height: 100%
+                /* our nice transition */
+        }
+
+        .slide-in.from-left .slide-in-content,
+        .slide-in-checkbox.from-left-checkbox .slide-in-content-checkbox {
+            transform: translateX(-100%);
+            -webkit-transform: translateX(-100%);
+            height: 100%
+        }
+
+        .slide-in.from-right .slide-in-content,
+        .slide-in-checkbox.from-right-checkbox .slide-in-content-checkbox {
+            transform: translateX(100%);
+            -webkit-transform: translateX(100%);
+            height: 100%
+        }
+
+        .slide-in.show .slide-in-content,
+        .slide-in-checkbox.show .slide-in-content-checkbox {
+            transform: translateX(0);
+            -webkit-transform: translateX(0);
+            height: 100%
+        }
+
+        .my-actions {
+            margin: 0 2em;
+        }
+
+        .order-1 {
+            order: 1;
+        }
+
+        .order-2 {
+            order: 2;
+        }
+
+        .order-3 {
+            order: 3;
+        }
+
+        .right-gap {
+            margin-right: auto;
+        }

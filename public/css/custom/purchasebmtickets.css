@@ -1,0 +1,27 @@
+@import "../../libs/jquery-vectormap/jquery-vectormap.min.css";
+@import "../buttons.dataTables.min.css";
+@import "../sweetalert2.min.css";
+@import "../../datatables/jquery.dataTables.min.css";
+@import "../spinnercss/modal-loading.css";
+@import "../spinnercss/modal-loading-animate.css";
+@import "../../libs/font-awesome/css/font-awesome.min.css";
+@import "../../external_assets/uploadfile.css";
+@import "../../external_assets/filepond.css";
+.form-control[readonly] {
+    background-color: rgb(233, 227, 227) !important;
+}
+
+.uploadlabel {
+    background-color: indigo;
+    color: white;
+    padding: 0.5rem;
+    font-family: sans-serif;
+    border-radius: 0.3rem;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+#file-chosen {
+    margin-left: 0.3rem;
+    font-family: sans-serif;
+}

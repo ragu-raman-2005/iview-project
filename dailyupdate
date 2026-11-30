@@ -1,0 +1,7 @@
+21-04-2022
+->invoice name->vendor name
+->assign ticket only if Ticket Check List is filled
+->otherwise cannot assign
+->Ticket Check List button once Check list is filled it should be changed into green color from red
+->Ticket Check List edit option and update done
+
